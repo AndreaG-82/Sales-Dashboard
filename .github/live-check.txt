@@ -1,8 +1,2 @@
-https://twincare-sales-dashboard.vercel.app index sha1=08481fc3849cd6f7976854f390720567a3de5c03 want=08481fc3849cd6f7976854f390720567a3de5c03
-cache-control: public, max-age=0, must-revalidate
-content-security-policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline
-https://twincare-dashboard.vercel.app index sha1=08481fc3849cd6f7976854f390720567a3de5c03 want=08481fc3849cd6f7976854f390720567a3de5c03
-cache-control: public, max-age=0, must-revalidate
-content-security-policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline
-CDN=MATCH
-bctab refs=1
+https://twincare-sales-dashboard.vercel.app index sha1=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 want=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 battlecards_tags=0
+https://twincare-dashboard.vercel.app index sha1=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 want=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 battlecards_tags=0
