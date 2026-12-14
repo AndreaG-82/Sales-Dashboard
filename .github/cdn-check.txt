@@ -1,0 +1,7 @@
+url=https://cdn.jsdelivr.net/gh/AndreaG-82/Sales-Dashboard@35525969571f0870471abaf3f2a9b500294c4cff/src/battlecards.js
+want=sha384-8IPwN2qwHCk45YUk9vzF0l2BXgqYqR+BWiBaLQSCyfr/F1EWLP0JFacU7nywYZVN
+got=sha384-8IPwN2qwHCk45YUk9vzF0l2BXgqYqR+BWiBaLQSCyfr/F1EWLP0JFacU7nywYZVN
+HTTP/2 200 
+access-control-allow-origin: *
+content-type: application/javascript; charset=utf-8
+RESULT=MATCH
