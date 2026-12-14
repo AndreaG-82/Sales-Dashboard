@@ -1,0 +1,153 @@
+/* Twincare Sales Dashboard: brand layer (loaded last, after fx.css). Applies the Twincare brand (twincare-brand skill,
+   2026 palette refresh) to every page:
+   Warm Red C #F9423A = hero red (accent bars, big numbers, chart highlights); 485 C #DA291C = buttons/pills with white
+   text; 7621 C #AB2328 = small red text (passes AA on white and Cloud Dancer); Black 6 C #101820 = header, dark panels
+   and fills only (never text); #000 = all text on light backgrounds; Cloud Dancer #F0EEE9 = page canvas; white cards;
+   greys #4A4A4A (secondary text) and #E5E5E5 (lines). Gradients only the four named ones at 135deg: Ember Deep on red
+   buttons and Afterglow on the dark hero panels (one gradient focal area per page). Century Gothic; headings in capitals;
+   sharp-cornered buttons (0-4px); the reversed (white) logo on the dark header. Visit chips keep each brand's own colour
+   (an approved exception, asked for by the business). Also: section headings on the client screen (brand.js), and small
+   fixes so pages fit phones, tablets and laptops. */
+:root{--red:#F9423A;--red-485:#DA291C;--red-7621:#AB2328;--black6:#101820;--canvas:#F0EEE9;
+  --ember:linear-gradient(135deg,#F9423A 0%,#DA291C 55%,#AB2328 100%);--ember-deep:linear-gradient(135deg,#DA291C 0%,#AB2328 100%);
+  --afterglow:linear-gradient(135deg,#AB2328 0%,#101820 100%);
+  --ink:#000;--muted:#4A4A4A;--line:#E5E5E5;--fx-line:#E5E5E5;--bg:#F0EEE9;--panel:#fff;--tint:rgba(249,66,58,.08);--soft:#F0EEE9;
+  --field:rgba(74,74,74,.4);
+  font-family:"Century Gothic","Futura","Avenir Next","Questrial",sans-serif;color:#000;background:var(--canvas)}
+html,body{background:var(--canvas)}
+body{color:#000}
+a{color:var(--red-7621)}
+
+/* header: Black 6 C with the reversed logo straight on it, with clear space */
+.hd{background:var(--black6)}
+.hd img:not(.tc-rev){visibility:hidden}
+.hd img.tc-rev{background:none;border-radius:0;padding:0;height:26px;width:auto;margin:.2rem .4rem .2rem 0}
+.hd button{border-color:rgba(255,255,255,.3)}
+@media (hover:hover){.hd button:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6)}}
+@media (max-width:700px){.hd img.tc-rev{height:20px}}
+.bar{background:var(--red)}
+
+/* tab bar: frosted Cloud Dancer */
+nav.tabs{background:rgba(240,238,233,.88)}
+nav.tabs .fx-ind{background:var(--red)}
+@media (prefers-reduced-transparency:reduce){nav.tabs{background:var(--canvas)}}
+
+/* buttons, chips and badges: sharp corners */
+.btn,.hd button,.crumbs .btn,#app[data-fx="clients"] .crumbs .btn,.fx-savebar .btn,.chips button,.lf-t,.ce-form input,.ce-form select,.ce-form textarea{border-radius:3px}
+.fx-savebar{border-radius:6px}
+.pill,.tag,.st,#app[data-fx="followup"] .st,.agent-badge,.fx-pill,.fx-fcount,.lf-t b,.lf-rank{border-radius:3px}
+#app .fx-hero{border-radius:10px}
+#app .fx-tile{border-radius:6px}
+:is(#app[data-fx]) .card,:is(#app[data-fx]) .kpi{border-radius:6px}
+
+/* buttons: black = Black 6 C fill; red = Ember Deep (white text passes AA everywhere), hover solid 7621 C */
+.btn{background:var(--black6);color:#fff}
+.btn.red{background:var(--red-485);background-image:var(--ember-deep)}
+.btn.red:not(:disabled):hover,.btn.red:not(:disabled):active{background:var(--red-7621);background-image:none;filter:none}
+.btn.ghost{background:#fff;color:#000;border-color:#000}
+.chips button.on{background:var(--black6);border-color:var(--black6);color:#fff}
+.chips button.on:first-child{background:var(--red-485);background-image:var(--ember-deep);border-color:var(--red-485);color:#fff}
+.lf-t.on,.tag,.st4,.lf-rank{background:var(--black6);color:#fff}
+.isplan .tag,.st0,#app[data-fx="followup"] .st0{background:var(--red-485);color:#fff}
+#app .fx-pill.neg,.fx-fcount,#app[data-fx="dash"] .fx-fcount{background:var(--red-485);color:#fff}
+
+/* small red text: 7621 C (Warm Red stays for large numbers, bars and lines) */
+.neg,.msg.err,b.neg,span.neg,td.neg,.ce-prob{color:var(--red-7621)}
+.t15-n{background:#fff;color:var(--red-485);font-weight:700}
+#app[data-fx="cycle"] .cc-day.cc-today .cc-dh b::after{color:var(--red-485)}
+#app[data-fx="dash"] .fx-done{color:var(--red-7621)}
+
+/* fields */
+select,input[type=text],input[type=email],input[type=search],input[type=password],
+:is(#app[data-fx]) main select,:is(#app[data-fx]) main input[type=search],#app[data-fx="clients"] #lq,#app[data-fx="planning"] input.pg,#app[data-fx="planning"] input.pn{border-color:var(--field)}
+.pill{border-color:var(--field)}
+.progress{background:var(--line)}
+
+/* cards, KPIs and tables */
+.kpi{border-top-color:var(--red)}
+#app .fx-hero::before{display:none}
+#app[data-fx] .kpi::before,.kpi::before{background:var(--red)}
+table.t th,#app[data-fx] table.t th{color:#000;border-bottom-color:#000}
+table.t tr.click:hover td{background:var(--canvas)}
+#app[data-fx] table.t tr.click:active td{background:var(--tint)}
+.meter i{background:var(--red)}
+.meter.ok i{background:var(--black6)}
+#app .fx-mb{background:var(--line)}
+#app .fx-mb i{background:#000}
+#app .fx-mb.bad i{background:var(--red)}
+#app .fx-mb b{background:var(--muted)}
+#app[data-fx="clients"] #lbody td.l:first-child > b[data-ini]::before,#app[data-fx="clients"] .card .cl-name[data-ini]::before{background:var(--black6)}
+.fx-scrim{background:rgba(16,24,32,.4)}
+
+/* dark hero panels: Afterglow (7621 C -> Black 6 C, 135deg); secondary text lifted so it passes AA on the red end */
+#app .fx-hero{background:var(--black6);background-image:var(--afterglow);color:#fff}
+#app .fx-hk,#app .fx-rl,#app .fx-rc span,#app .fx-pstats span,#app .fx-tile span{color:rgba(255,255,255,.82)}
+#app .fx-hsub,#app .fx-hchg,#app .fx-htake,#app .fx-sleg,#app .fx-sl,#app .fx-pstats small,#app .fx-dn small{color:rgba(255,255,255,.85)}
+#app .fx-hsub2{color:rgba(255,255,255,.75)}
+#app .fx-tile.on span{color:var(--muted)}
+.fx-savebar{background:var(--black6)}
+
+/* off-palette colours replaced (greens, ambers, pinks and stray greys) */
+input.tin.filled,#app[data-fx="planning"] input.pg.filled{background:var(--soft);border:1px dashed var(--muted)}
+.st1{background:#fff;color:#000;border:1px solid var(--red)}
+.st2{background:var(--soft);color:#000}
+.st4{background:var(--black6);color:#fff}
+#app[data-fx="followup"] .st1{background:#fff;color:#000;border-color:var(--red)}
+#app[data-fx="followup"] .st2{background:var(--soft);color:#000}
+#app[data-fx="followup"] .st3{background:#fff;color:var(--muted);border-color:var(--line)}
+#app[data-fx="followup"] .st5{background:#fff;color:#000;border-color:#000}
+#app[data-fx="followup"] .st5::before{content:"✓ "}
+#app[data-fx="followup"] .fu-p{background:var(--soft);border-left-color:var(--black6)}
+#app[data-fx="followup"] .fu-n{background:#fff;border-left-color:var(--red)}
+#app[data-fx="followup"] .fu-p b,#app[data-fx="followup"] .fu-n b{color:var(--muted)}
+#app .s-resched{background:repeating-linear-gradient(45deg,#fff 0 3px,rgba(255,255,255,.3) 3px 6px)}
+#app .f-behind,#app .fx-ftiles .fx-tile.f-behind::after{background:rgba(249,66,58,.5)}
+#app .f-done,#app .fx-ftiles .fx-tile.f-done::after{background:#fff;box-shadow:inset 0 0 0 2px var(--red)}
+ul.agent-list .ai{background:var(--black6);color:#fff}
+ul.agent-list .warn .ai{background:var(--soft);color:#000;box-shadow:inset 0 0 0 1px #000}
+.agent-st.pass,.agent-badge.pass{color:#000}
+.agent-st.warn,.agent-badge.warn{color:var(--muted)}
+.t15-y{background:var(--soft);color:#000;font-weight:700}
+.t15-ok{color:#000}
+#app[data-fx="cycle"] .cc-hd{color:var(--muted)}
+#app[data-fx="cycle"] .cc-day.cc-off{background:repeating-linear-gradient(45deg,var(--canvas),var(--canvas) 6px,#fff 6px,#fff 12px)}
+#app[data-fx="cycle"] .cc-day.fx-past{background:var(--canvas)}
+#app[data-fx="cycle"] .cc-dh i,#app[data-fx="cycle"] .fx-heat{background:var(--black6)}
+#app[data-fx="cycle"] .cc-day.cc-today .cc-dh i,#app[data-fx="cycle"] .cc-day.cc-today .fx-heat{background:var(--red)}
+
+/* client screen: Annual, Monthly and Top 15 section headings (brand.js) */
+.co-sec{display:flex;align-items:center;gap:.65rem;margin:.7rem 0 -.25rem;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#000}
+.co-sec::before{content:"";flex:0 0 auto;width:22px;height:3px;background:var(--red)}
+.co-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.co-sec small{font-weight:400;letter-spacing:.06em;color:var(--muted)}
+.cl-name{overflow-wrap:anywhere}
+.cl-head{border-left-color:var(--red)}
+
+/* login and dialogs */
+.login{border-top:4px solid var(--red);box-shadow:0 10px 40px rgba(16,24,32,.08)}
+.ce-dlg{border-top:4px solid var(--red)}
+.ce-frame{background:var(--canvas)}
+
+/* phones, tablets and laptops */
+img,svg,video{max-width:100%}
+main{width:100%}
+.hd{padding-left:max(1.25rem,env(safe-area-inset-left));padding-right:max(1.25rem,env(safe-area-inset-right))}
+@media (pointer:coarse){.chips button,.lf-t,.ce-reps label{min-height:40px}select,input[type=text],input[type=search],input[type=email]{min-height:40px}}
+@media (min-width:701px) and (max-width:1024px){
+  main{padding:1rem}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
+  #app .fx-hero{gap:1.2rem 1.6rem;padding:1.6rem 1.6rem 1.5rem}
+}
+@media (max-width:700px){
+  .hd{padding-left:max(.75rem,env(safe-area-inset-left));padding-right:max(.75rem,env(safe-area-inset-right))}
+  .co-sec{margin-top:.4rem;font-size:.7rem;letter-spacing:.12em}
+  .crumbs .btn{min-height:40px}
+  .cl-head .chips{margin:0 -.2rem}
+  .ce-wrap .btn{width:100%}
+}
+@media (max-width:420px){
+  .hd img.tc-rev{height:16px;margin-right:.1rem}
+  .hd{gap:.4rem}
+  .hd button{padding:.2rem .45rem;font-size:.68rem;min-height:36px}
+}
+@media (prefers-contrast:more){nav.tabs{background:#fff}}
