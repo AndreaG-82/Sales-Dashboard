@@ -1,2 +1,5 @@
-https://twincare-sales-dashboard.vercel.app index sha1=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 want=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 battlecards_tags=0
-https://twincare-dashboard.vercel.app index sha1=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 want=d76b67a09349924cfcb0525ff9cf7d07ccd25e72 battlecards_tags=0
+https://twincare-sales-dashboard.vercel.app index sha1=da96415049be92e125e6dc0ee6b62e5c3ba58989 want=da96415049be92e125e6dc0ee6b62e5c3ba58989 prospectwin_tags=1 battlecards_tags=0
+  csp=1 hsts=1
+https://twincare-dashboard.vercel.app index sha1=da96415049be92e125e6dc0ee6b62e5c3ba58989 want=da96415049be92e125e6dc0ee6b62e5c3ba58989 prospectwin_tags=1 battlecards_tags=0
+  csp=1 hsts=1
+prospectwin sri=sha384-UEe4hfL/LF2vQjreFbDAkSs0E0xF2+y0BN799ryx7lvI6z/xAnvUMVvAx+6MgyPK want=sha384-UEe4hfL/LF2vQjreFbDAkSs0E0xF2+y0BN799ryx7lvI6z/xAnvUMVvAx+6MgyPK
