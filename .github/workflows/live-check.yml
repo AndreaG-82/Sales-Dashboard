@@ -1,0 +1,23 @@
+name: Check live site
+on:
+  push:
+    paths: ['.github/workflows/live-check.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          { for B in https://twincare-sales-dashboard.vercel.app https://twincare-dashboard.vercel.app; do
+            curl -fsSL -D h.txt "$B/" -o index.html
+            echo "$B index sha1=$(sha1sum index.html | cut -d' ' -f1) want=da96415049be92e125e6dc0ee6b62e5c3ba58989 prospectwin_tags=$(grep -c prospectwin index.html) battlecards_tags=$(grep -c battlecards index.html)"
+            echo "  csp=$(grep -ci '^content-security-policy' h.txt) hsts=$(grep -ci '^strict-transport-security' h.txt)"
+          done
+          curl -fsSL https://cdn.jsdelivr.net/gh/AndreaG-82/Sales-Dashboard@dd4a44ca87ffe6fcefef55601114460075aa872d/src/prospectwin.js -o pw.js
+          echo "prospectwin sri=sha384-$(openssl dgst -sha384 -binary pw.js | openssl base64 -A) want=sha384-UEe4hfL/LF2vQjreFbDAkSs0E0xF2+y0BN799ryx7lvI6z/xAnvUMVvAx+6MgyPK"
+          } > .github/live-check.txt
+          cat .github/live-check.txt
+          git config user.name "live-check"; git config user.email "actions@users.noreply.github.com"
+          git add .github/live-check.txt; git rm -q .github/workflows/live-check.yml; git commit -m "Live site check result"; git push
