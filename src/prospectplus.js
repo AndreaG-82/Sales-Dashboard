@@ -128,7 +128,7 @@
 
   // ---------- stage ----------
   // st = {stage}; edit = can change; onSet(n) after a change
-  async function stageCard(el, code, st, edit, onSet) {
+  async function stageCard(el, code, st, edit, onSet, source = 'page') {
     const {sb} = A();
     el.className = 'pp-card pp-stage';
     const {data: log} = await sb.from('prospect_stage_log').select('*').eq('code', code).order('changed_at', {ascending: false}).order('id', {ascending: false});
@@ -145,10 +145,10 @@
     el.querySelectorAll('[data-stage]').forEach((b) => b.onclick = async () => {
       const n = Number(b.dataset.stage); if (n === cur) return;
       el.querySelectorAll('[data-stage]').forEach((x) => { x.disabled = true; });
-      const {error} = await sb.rpc('set_prospect_stage', {p_code: code, p_stage: n, p_source: 'page'});
+      const {error} = await sb.rpc('set_prospect_stage', {p_code: code, p_stage: n, p_source: source});
       if (error) { const m = el.querySelector('.pp-msg'); m.className = 'pp-msg bad'; m.textContent = 'Not saved: ' + error.message; el.querySelectorAll('[data-stage]').forEach((x) => { x.disabled = false; }); return; }
       st.stage = n; if (onSet) onSet(n);
-      await stageCard(el, code, st, edit, onSet);
+      await stageCard(el, code, st, edit, onSet, source);
       const m = el.querySelector('.pp-msg'); if (m) { m.className = 'pp-msg ok'; m.textContent = `Stage saved: ${n} · ${stageName(n)}.`; }
     });
   }
@@ -174,6 +174,7 @@
   document.addEventListener('click', (e) => { const v = e.target.closest && e.target.closest('.vchip .vtick[data-vid]'); if (v) lastVid = Number(v.dataset.vid); }, true);
   async function onReport(box) {
     box.dataset.pps = '1';
+    if (box.classList.contains('pv-box')) return; // prospect visit screen (prospectcall.js) has the full stage card
     const t = box.querySelector('#cr-t');
     if (!lastVid || !t || !/^Call report$/i.test(t.textContent.trim())) return; // only the call report itself
     const vid = lastVid; lastVid = null;
@@ -418,5 +419,5 @@
     }, 60);
   }).observe(document.body, {childList: true, subtree: true});
 
-  window.TCProspectPlus = {openReview, loadApprovals};
+  window.TCProspectPlus = {openReview, loadApprovals, stageCard, photosCard, canEdit, stageName};
 })();

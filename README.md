@@ -9,3 +9,4 @@ Static web app (plain JavaScript, no build step) on Supabase project `Sales-Dash
 
 Make changes here first, then deploy, so the live site and this repo stay the same.
 - `src/prospectwin.js` adds **How to win this salon** to the prospect page (facts only: `ci_arenas`, `ci_brand_arenas`, `ci_prospect_current`). Loaded from jsDelivr like Battlecards: after changing it, commit, then update the commit and sha384 hash in its script tag in `src/index.html` before deploying.
+- `src/prospectcall.js` turns the call report on a **prospect visit** into one screen: check in, details, stage, photos, call notes, follow-ups and history (15 Dec 2026). It and `src/prospectplus.js` (which it uses for the stage and photo cards) are loaded from jsDelivr like `prospectwin.js`: after changing either, commit, then update the commit and sha384 hash in its script tag in `src/index.html` before deploying.
