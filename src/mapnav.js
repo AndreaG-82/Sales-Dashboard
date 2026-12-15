@@ -1,7 +1,8 @@
 /* Twincare Sales Dashboard: 🗺 Map tab (salon opportunity map, Dec 2026).
    Shows map.html (heat map of Twincare salons, over-supplied areas, untapped salons from Google) inside the dashboard.
-   Reps get the tab in the tab bar (their own salons and area only); managers, executives and admins find it in the
-   "More" menu after Day report (every salon); educators in their tab bar. The map runs on its own page because Google's map
+   Since Dec 2026 the map lives on the Prospecting tab in the main tab bar (prospectsmgr.js: Prospects | Map switch) for
+   reps (their own salons and area only), managers, executives and admins (every salon); educators keep their own
+   🗺 Map tab in their tab bar. The map runs on its own page because Google's map
    script needs looser security headers than the dashboard; it signs in with the same session.
    Clicking "Open client" / "Open prospect" on the map opens it here (window message tc-map-open). Uses window.TCApp. */
 (() => {
@@ -13,15 +14,11 @@
   function injectTab() {
     const {S} = A();
     const nav = document.querySelector('#app nav.tabs'); if (!nav) return;
-    const panel = document.getElementById('tc-more-panel');
-    const inMore = S.me.role !== 'rep' && nav.dataset.edu !== '1' && panel && nav.querySelector(':scope > .tc-more-btn');
-    const host = inMore ? panel : nav;
     let b = document.querySelector('[data-maptab]');
+    // everyone but educators finds the map on the Prospecting tab: no separate Map tab or More item
+    if (nav.dataset.edu !== '1') { if (b) b.remove(); M.open = false; return; }
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.dataset.maptab = '1'; b.textContent = label; b.onclick = () => openTab(); }
-    if (b.parentElement !== host) {
-      if (inMore) { const day = panel.querySelector('[data-drtab]'); if (day) day.after(b); else panel.prepend(b); }
-      else host.appendChild(b);
-    }
+    if (b.parentElement !== nav) nav.appendChild(b);
     if (M.open && S.tab === 'salonmap') mark();
   }
   const mark = () => {
@@ -42,6 +39,12 @@
   }
   function paint(main) {
     main.innerHTML = '<div id="mp-wrap"><iframe id="mp-frame" src="map.html?embed=1&v=1" title="Salon map" allow="geolocation"></iframe></div>';
+    size();
+  }
+  // the Prospecting tab draws the map inside its own page
+  function paintInto(el) {
+    if (!el) return;
+    if (!el.querySelector('#mp-frame')) el.innerHTML = '<div id="mp-wrap"><iframe id="mp-frame" src="map.html?embed=1&v=1" title="Salon map" allow="geolocation"></iframe></div>';
     size();
   }
   function openTab() {
@@ -82,5 +85,5 @@
     }, 60);
   }).observe(document.body, {childList: true, subtree: true});
 
-  window.TCMapTab = {open: openTab};
+  window.TCMapTab = {open: openTab, paint: paintInto, size};
 })();

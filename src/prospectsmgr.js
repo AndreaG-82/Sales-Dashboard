@@ -1,4 +1,6 @@
-/* Twincare Sales Dashboard: Prospects page (tab after Follow-up).
+/* Twincare Sales Dashboard: Prospecting tab (after Follow-up, in the main tab bar for everyone but educators).
+   Dec 2026: the Prospects list and the salon map (mapnav.js / map.html) are one tab, with a Prospects | Map switch at
+   the top; the last view chosen is remembered on that device. The map no longer has its own tab or More item.
    Everyone sees all the prospect accounts they can access (database rule, as on the Call cycle: reps see the prospects
    they added or that are on their rep codes; managers, executives and admins see the prospects on their brands), with
    status, brands, rep, who added it, visits made, last visit and next booked visit. Search, status and brand filters
@@ -16,7 +18,9 @@
 (() => {
   'use strict';
   const A = () => window.TCApp, PX = () => window.TCProspects;
-  const P = {open: false, st: 'open', q: '', rep: '', sel: new Set(), vis: new Map(), sort: {k: 'name', d: 1}, msg: '', bad: false};
+  const VKEY = 'tc-prospecting-view';
+  const savedView = () => { try { return localStorage.getItem(VKEY) === 'map' ? 'map' : 'list'; } catch (e) { return 'list'; } };
+  const P = {open: false, view: savedView(), st: 'open', q: '', rep: '', sel: new Set(), vis: new Map(), sort: {k: 'name', d: 1}, msg: '', bad: false};
   const MGR = ['manager', 'executive', 'admin'];
   const isMgr = () => MGR.includes(A().S.me.role);
   const pad = (n) => String(n).padStart(2, '0');
@@ -104,7 +108,7 @@
     const fu = nav.querySelector('[data-tab="followup"]'); if (!fu) return;
     let b = nav.querySelector('[data-ptab]');
     if (!b) {
-      b = document.createElement('button'); b.type = 'button'; b.dataset.ptab = 'prospects'; b.textContent = 'Prospects';
+      b = document.createElement('button'); b.type = 'button'; b.dataset.ptab = 'prospects'; b.textContent = 'Prospecting';
       b.onclick = () => openTab();
     }
     if (fu.nextElementSibling !== b) fu.after(b); // always straight after Follow-up
@@ -127,6 +131,7 @@
   let busy = false;
   async function render(main, fresh) {
     const {S, esc} = A();
+    if (P.view === 'map') { paintMap(main); return; }
     if (busy) return; busy = true;
     if (fresh || !document.getElementById('pm-root')) main.innerHTML = '<div class="tc-loading" id="pm-root">Loading prospects…</div>';
     try {
@@ -135,8 +140,26 @@
       await Promise.all([PX().load(true), loadVisits()]);
     } catch (e) { busy = false; if (P.open && S.tab === 'prospects') main.innerHTML = `<p class="msg err">Could not load prospects: ${esc(e.message || String(e))}</p>`; return; }
     busy = false;
-    if (!P.open || S.tab !== 'prospects') return;
+    if (!P.open || S.tab !== 'prospects' || P.view !== 'list') return;
     paint(main);
+  }
+
+  // ---------- Prospects | Map switch ----------
+  const switchHtml = () => `<div class="pm-switch" role="tablist" aria-label="Prospecting view">
+      <button type="button" role="tab" data-pview="list" aria-selected="${P.view === 'list'}" class="${P.view === 'list' ? 'on' : ''}">📋 Prospects</button>
+      <button type="button" role="tab" data-pview="map" aria-selected="${P.view === 'map'}" class="${P.view === 'map' ? 'on' : ''}">🗺 Map</button></div>`;
+  function bindSwitch(main) {
+    main.querySelectorAll('[data-pview]').forEach((b) => b.onclick = () => {
+      const v = b.dataset.pview; if (v === P.view) return;
+      P.view = v; try { localStorage.setItem(VKEY, v); } catch (e) { /* private browsing: just not remembered */ }
+      P.sel.clear(); render(main, true);
+    });
+  }
+  function paintMap(main) {
+    main.innerHTML = `<div id="pm-root" class="pm-maproot">${switchHtml()}<div id="pm-map"></div></div>`;
+    bindSwitch(main);
+    if (window.TCMapTab && window.TCMapTab.paint) window.TCMapTab.paint(main.querySelector('#pm-map'));
+    else main.querySelector('#pm-map').innerHTML = '<p class="msg err">The map isn’t available right now. Refresh the page and try again.</p>';
   }
 
   function paint(main) {
@@ -147,7 +170,7 @@
     for (const p of base) { const g = stGroup(p.status); n[g]++; if (g === 'open' && !visOf(p.code).ahead) n.nobook++; }
     const reps = [...new Set(all().map((p) => (p.rep_code ? PX().repLabel(p) : '')).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     const chip = (k, t, c) => `<button type="button" data-pst="${k}" class="${P.st === k ? 'on' : ''}" aria-pressed="${P.st === k}">${t} <span>${cnt(c)}</span></button>`;
-    main.innerHTML = `<div id="pm-root">
+    main.innerHTML = `<div id="pm-root">${switchHtml()}
       <section><p class="sub">${mgr ? 'All prospect accounts on your brands' : 'All your prospect accounts'}: salons that aren’t customers yet. Click a prospect to open its page (details, visits, notes, close as Won or Lost). Book visits on the <b>Call cycle</b>.${mgr ? ' Tick prospects to <b>reassign</b> them to a rep or <b>delete</b> them.' : ''}</p></section>
       <div class="filters">
         <label>Search <input type="search" id="pm-q" value="${esc(P.q)}" placeholder="Salon, area, contact, code…" autocomplete="off"></label>
@@ -168,6 +191,7 @@
         ${mgr ? '<div class="pm-bulk" id="pm-bulk" hidden></div>' : ''}
         <div id="pm-table"></div>
       </section></div>`;
+    bindSwitch(main);
     bindChips(main, () => { P.sel.clear(); paint(main); });
     main.querySelectorAll('[data-pst]').forEach((b) => b.onclick = () => { P.st = b.dataset.pst; P.sel.clear(); paint(main); });
     const q = main.querySelector('#pm-q'); let t;
@@ -276,7 +300,12 @@
   // ---------- styles ----------
   const css = document.createElement('style');
   css.id = 'pm-css';
-  css.textContent = '.pm-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem}.pm-tools .chips{margin:0}.pm-tools .sp{flex:1}' +
+  css.textContent = '.pm-switch{display:inline-flex;margin:0 0 .9rem;border:1px solid #000;border-radius:999px;padding:3px;background:#fff;gap:2px}' +
+    '.pm-switch button{font:inherit;font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;min-height:40px;padding:.4rem 1.15rem;border:0;border-radius:999px;background:transparent;color:#000;cursor:pointer;transition:background .18s ease,color .18s ease}' +
+    '.pm-switch button.on{background:#F9423A;color:#fff}@media (hover:hover){.pm-switch button:not(.on):hover{background:#F0EEE9}}' +
+    '.pm-switch button:focus-visible{outline:2px solid #F9423A;outline-offset:2px}.pm-maproot .pm-switch{margin-bottom:.6rem}' +
+    '@media (max-width:700px){.pm-switch{display:flex;width:100%}.pm-switch button{flex:1}}@media (prefers-reduced-motion:reduce){.pm-switch button{transition:none}}' +
+    '.pm-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem}.pm-tools .chips{margin:0}.pm-tools .sp{flex:1}' +
     '.pm-st{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.15rem .5rem;border-radius:2px;white-space:nowrap}' +
     '.pm-st.pm-open{background:#fff;color:#000;border:1px solid #000}.pm-st.pm-won{background:#1f5c2e;color:#fff}.pm-st.pm-lost{background:#000;color:#fff}' +
     '.pm-none{font-size:.78rem;color:#a1150e;font-weight:700}' +
