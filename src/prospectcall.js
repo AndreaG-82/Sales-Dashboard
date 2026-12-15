@@ -2,10 +2,13 @@
    Opening a prospect visit (PRSP-…) from the Call cycle, Planning, My month or Focus doors opens one screen for the whole
    visit, instead of the plain call report:
      1. the prospect's header (PROSPECT ACCOUNT, name, code, brands, rep, who added it) and this visit's date and brand
-     2. 📍 Check in (checkin.js puts it straight under the header; required before anything below can be changed)
+     2. 📍 Check in (checkin.js puts it straight under the header; required before the visit itself can be completed)
      3. contact details
      4. Stage (1 Identify … 6 Business meeting): saves straight away, logged as "in a call report"
      5. Photos (store front, retail area, other): save straight away
+     5b. Add a note or follow-up: saves straight away
+     Stage, photos and notes on the prospect can be changed at any time, with or without a check-in (decided 15 Dec 2026);
+     only the visit report (tasks, call notes, follow-up plan, Save and mark visited) waits for the check-in.
      6. This visit: Place order link, tasks, call notes, follow-up plan, Book next appointment (callreport.js fields, saved
         with "Save and mark visited")
      7. History: earlier visits with their outcomes, and every note and follow-up on the prospect
@@ -87,6 +90,32 @@
     el.querySelectorAll('[data-show]').forEach((b) => b.onclick = () => { const u = el.querySelector(`[data-more="${b.dataset.show}"]`); if (u) u.hidden = false; b.remove(); });
   }
 
+  // ---------- add a note or follow-up to the prospect (any time, no check-in needed) ----------
+  function noteBox(el, p, v, hist) {
+    if (!el) return;
+    const {S, sb} = A();
+    if (p.status === 'converted' || !['admin', 'executive', 'manager', 'rep'].includes(S.me.role)) { el.remove(); return; }
+    const pad = (n) => String(n).padStart(2, '0'), d = new Date(), month = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    const brands = (p.brands || []).length ? p.brands : [v.brand].filter(Boolean);
+    const pick = brands.includes(v.brand) ? v.brand : brands[0];
+    el.innerHTML = `<h4 class="pr-h">Add a note</h4>
+      <div class="pv-nrow">${brands.length > 1 ? `<select id="pv-nb" aria-label="Brand for the note">${brands.map((b) => `<option ${b === pick ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>` : ''}
+        <select id="pv-nk" aria-label="Type of note"><option value="Note">Note</option><option value="Follow-up">Follow-up</option></select></div>
+      <textarea id="pv-nt" rows="2" maxlength="4000" placeholder="Anything about this salon, or what to follow up on"></textarea>
+      <div class="pv-nrow"><button type="button" class="btn" data-pv="note">Add note</button><small class="pp-msg" aria-live="polite"></small></div>`;
+    const msg = el.querySelector('.pp-msg'), ta = el.querySelector('#pv-nt');
+    el.querySelector('[data-pv="note"]').onclick = async (e) => {
+      const body = ta.value.trim(), kind = el.querySelector('#pv-nk').value, brand = el.querySelector('#pv-nb') ? el.querySelector('#pv-nb').value : pick;
+      if (!body) { msg.className = 'pp-msg bad'; msg.textContent = 'Type the note first.'; ta.focus(); return; }
+      e.target.disabled = true; msg.className = 'pp-msg'; msg.textContent = 'Saving…';
+      const {error} = await sb.from('client_notes').insert({account: p.code, month, kind, body, author_email: String(S.me.email || '').toLowerCase(), author_name: S.me.full_name || null, brand});
+      e.target.disabled = false;
+      if (error) { msg.className = 'pp-msg bad'; msg.textContent = 'Not saved: ' + error.message; return; }
+      ta.value = ''; msg.className = 'pp-msg ok'; msg.textContent = `${kind} saved on the prospect.`;
+      history(hist, p.code, v.id);
+    };
+  }
+
   // ---------- turn the call report (callreport.js) into the prospect visit screen ----------
   // Runs before the report is added to the page. ov = the .cr-ov overlay, v = the visit row, o.editable = report can be saved.
   function decorate(ov, vid) {
@@ -99,7 +128,6 @@
     box.dataset.pv = '1'; box.dataset.pps = '1'; // prospectplus.js: the full stage card replaces the small picker
     box.classList.add('pv-box');
     const editable = !!box.querySelector('[data-cr="save"]');
-    if (editable) box.classList.add('pv-pending'); // locked until the check-in panel has loaded (checkin.js)
 
     // 1. header
     const oldH = box.querySelector('.cr-h');
@@ -108,13 +136,13 @@
 
     // 3–5. details, stage, photos (straight after the header; the check-in goes between)
     const top = document.createElement('div'); top.className = 'pv-top';
-    top.innerHTML = `<div class="pv-det">${detHtml(p, code)}</div><section class="pv-stage pv-lock"><div></div></section><section class="pv-photos pv-lock"><div></div></section>`;
+    top.innerHTML = `<div class="pv-det">${detHtml(p, code)}</div><section class="pv-stage"><div></div></section><section class="pv-photos"><div></div></section><section class="pv-note"></section>`;
     h.after(top);
 
     // 6. this visit: label the call report part, and word it for a prospect
     const order = box.querySelector('.cr-order');
     const vh = document.createElement('h4'); vh.className = 'pr-h pv-vh';
-    vh.innerHTML = editable ? 'This visit <span>tasks, call notes and follow-ups · saved with “Save and mark visited”</span>' : 'This visit';
+    vh.innerHTML = editable ? 'This visit <span>tasks, call notes and follow-up plan · check in first, then “Save and mark visited”</span>' : 'This visit';
     (order || box.querySelector('.cr-info, .cr-state, .cr-tasks') || box.querySelector('.cr-act')).before(vh);
     for (const sp of box.querySelectorAll('.cr-f > span')) sp.textContent = sp.textContent.replace("saved on the client's notes", 'saved on the prospect’s notes').replace('saved as a Follow-up note on the client and shown on the Follow-up page', 'saved as a Follow-up note on the prospect').replace('for this client', 'for this prospect');
     box.querySelectorAll('[data-cr="fu-page"]').forEach((x) => { const pl = x.closest('.cr-link'); if (pl) pl.remove(); else x.remove(); });
@@ -139,7 +167,7 @@
     const page = box.querySelector('[data-pv="page"]');
     if (page) page.onclick = () => { const c = box.querySelector('[data-cr="close"]'); if (c) c.click(); else ov.remove(); PX().openPanel(code); };
     history(hist, code, v.id);
-    if (!p || !PP() || !PP().stageCard) { top.querySelectorAll('.pv-lock').forEach((x) => x.remove()); return; }
+    if (!p || !PP() || !PP().stageCard) { top.querySelectorAll('.pv-stage, .pv-photos, .pv-note').forEach((x) => x.remove()); return; }
     const can = p.status !== 'converted' && await PP().canEdit(code);
     if (!box.isConnected) return;
     const sw = top.querySelector('.pv-stage'), pw = top.querySelector('.pv-photos'), sc = sw.firstElementChild, pc = pw.firstElementChild; // the cards set their own class names
@@ -147,17 +175,12 @@
       PP().stageCard(sc, code, p, can && p.status === 'open', (n) => { p.stage = n; }, 'call'),
       PP().photosCard(pc, code, can)]);
     sw.classList.toggle('pv-ro', !(can && p.status === 'open')); pw.classList.toggle('pv-ro', !can);
+    noteBox(top.querySelector('.pv-note'), p, v, hist);
   }
 
-  // ---------- lock stage and photos until checked in (checkin.js marks its panel .ci-locked) ----------
+  // ---------- check-in wording on the prospect visit screen ----------
   function unpend() {
-    document.querySelectorAll('.pv-box .ci-req').forEach((x) => { if (x.textContent !== 'required before you update the prospect') x.textContent = 'required before you update the prospect'; });
-    for (const box of document.querySelectorAll('.pv-box.pv-pending')) {
-      const ci = box.querySelector('.ci-box .ci-h');
-      if (ci) box.classList.remove('pv-pending');
-      else if (!box.dataset.pvT) box.dataset.pvT = String(Date.now());
-      else if (Date.now() - Number(box.dataset.pvT) > 8000) box.classList.remove('pv-pending'); // no check-in panel came: don't stay locked
-    }
+    document.querySelectorAll('.pv-box .ci-req').forEach((x) => { if (x.textContent !== 'required before you complete this visit') x.textContent = 'required before you complete this visit'; });
   }
   let lastVid = null;
   window.addEventListener('click', (e) => { const x = e.target.closest && e.target.closest('.vchip .vtick[data-vid]'); if (x) lastVid = Number(x.dataset.vid); }, true);
@@ -170,7 +193,6 @@
     }
     if (tick) return; tick = setTimeout(() => { tick = null; unpend(); }, 50);
   }).observe(document.body, {childList: true, subtree: true});
-  setInterval(unpend, 2000);
 
   // ---------- styles ----------
   const css = document.createElement('style');
@@ -180,13 +202,12 @@
     '.pv-h h3{font-size:1.15rem}.pv-sub{margin-bottom:.25rem}',
     '.pv-visit{margin:0 0 .7rem;font-size:.85rem;padding:.35rem .6rem;background:#F0EEE9;border-left:3px solid #000}',
     '.pv-top{margin:0 0 .2rem}.pv-det .pr-det{margin:.1rem 0 .3rem}.pv-more{margin:0 0 .4rem;font-size:.8rem}',
-    '.pv-lock:not(.pv-ro) .pr-h::after{content:"saves straight away";font-size:.7rem;font-weight:400;text-transform:none;letter-spacing:0;color:#4A4A4A;margin-left:.4rem}',
+    '.pv-stage:not(.pv-ro) .pr-h::after,.pv-photos:not(.pv-ro) .pr-h::after,.pv-note .pr-h::after{content:"saves straight away";font-size:.7rem;font-weight:400;text-transform:none;letter-spacing:0;color:#4A4A4A;margin-left:.4rem}',
+    '.pv-note{margin:.2rem 0 .4rem}.pv-note textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:.45rem;border:1px solid #999;border-radius:3px;margin:.35rem 0}',
+    '.pv-nrow{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.pv-nrow select{font:inherit;font-size:16px;min-height:40px;max-width:14rem}.pv-nrow .btn{min-height:40px}',
     '.pv-vh{margin-top:1.1rem}.pv-vh span{display:block;font-weight:400;text-transform:none;letter-spacing:0;font-size:.75rem;color:#4A4A4A;margin:.15rem 0 0}',
     '.pv-box .pr-h + .cr-order{margin-top:.5rem}',
     '.pv-hist{margin:.4rem 0 .6rem}.pv-list{max-height:none}.pv-list li.pv-fu{border-left:3px solid #F9423A;padding-left:.5rem}.pv-hist .lnk{font-size:.8rem}',
-    // locked until checked in: stage and photos can't be changed (the call report fields are disabled by checkin.js)
-    '.pv-box.pv-pending .pv-lock,.pv-box:has(.ci-box.ci-locked) .pv-lock{opacity:.45;pointer-events:none;user-select:none}',
-    '.pv-box:has(.ci-box.ci-locked) .pv-lock:not(.pv-ro) .pr-h::after{content:"check in first";color:#DA291C;font-weight:700}',
     '@media (max-width:600px){.pv-h h3{font-size:1.05rem}}'
   ].join('');
   document.head.appendChild(css);
